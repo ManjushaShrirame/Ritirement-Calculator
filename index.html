@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced Retirement Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background: linear-gradient(120deg, #667eea, #764ba2);
+  color: #333;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1 {
+  text-align: center;
+  color: white;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background: #667eea;
+  border: none;
+  color: white;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #5a67d8;
+}
+
+.result-box {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.result {
+  width: 30%;
+  background: #f1f5f9;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+canvas {
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Retirement Calculator</h1>
+
+  <div class="card">
+    <input type="number" id="monthly" placeholder="Monthly Investment (₹)">
+    <input type="number" id="rate" placeholder="Expected Return (%)">
+    <input type="number" id="increase" placeholder="Yearly Increase (%)">
+    <input type="number" id="inflation" placeholder="Inflation (%)">
+    <input type="number" id="currentAge" placeholder="Current Age">
+    <input type="number" id="retirementAge" placeholder="Retirement Age">
+
+    <button onclick="calculate()">Calculate</button>
+  </div>
+
+  <div class="card result-box">
+    <div class="result">
+      <h3>Total Invested</h3>
+      <p id="invested">₹0</p>
+    </div>
+    <div class="result">
+      <h3>Total Wealth</h3>
+      <p id="wealth">₹0</p>
+    </div>
+    <div class="result">
+      <h3>Inflation Adjusted</h3>
+      <p id="inflationValue">₹0</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <canvas id="chart"></canvas>
+  </div>
+</div>
+
+<script>
+let chart;
+
+function calculate() {
+  let monthly = +document.getElementById("monthly").value;
+  let rate = +document.getElementById("rate").value / 100;
+  let increase = +document.getElementById("increase").value / 100;
+  let inflation = +document.getElementById("inflation").value / 100;
+  let currentAge = +document.getElementById("currentAge").value;
+  let retirementAge = +document.getElementById("retirementAge").value;
+
+  let years = retirementAge - currentAge;
+
+  if (years <= 0 || monthly <= 0) {
+    alert("Enter valid values");
+    return;
+  }
+
+  let totalInvested = 0;
+  let totalWealth = 0;
+
+  let yearlyData = [];
+  let labels = [];
+
+  let currentMonthly = monthly;
+
+  for (let i = 1; i <= years; i++) {
+
+    let yearlyInvestment = currentMonthly * 12;
+    totalInvested += yearlyInvestment;
+
+    totalWealth = (totalWealth + yearlyInvestment) * (1 + rate);
+
+    yearlyData.push(Math.round(totalWealth));
+    labels.push("Year " + i);
+
+    currentMonthly *= (1 + increase);
+  }
+
+  let inflationAdjusted = totalWealth / Math.pow((1 + inflation), years);
+
+  document.getElementById("invested").innerText =
+    "₹ " + Math.round(totalInvested).toLocaleString();
+
+  document.getElementById("wealth").innerText =
+    "₹ " + Math.round(totalWealth).toLocaleString();
+
+  document.getElementById("inflationValue").innerText =
+    "₹ " + Math.round(inflationAdjusted).toLocaleString();
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Wealth Growth",
+        data: yearlyData,
+        borderWidth: 3,
+        fill: false
+      }]
+    }
+  });
+}
+</script>
+
+</body>
+</html>
